@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa para sa lahat: Open Maps for Open Communities</title>
+<style>
+:root{--bg:#fbf8f1;--surface:#fff;--ink:#17261f;--muted:#5b6b62;--brand:#0b7a4b;--accent:#e8a317;--red:#c8372d;--line:#e2dccb;--map:#eaf3ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a15;--surface:#17251d;--ink:#eef3ee;--muted:#9bb0a3;--brand:#3fcf8e;--accent:#f2b83a;--red:#ff7a6e;--line:#2a3c31;--map:#0f1f17}}
+:root[data-theme="dark"]{--bg:#101a15;--surface:#17251d;--ink:#eef3ee;--muted:#9bb0a3;--brand:#3fcf8e;--accent:#f2b83a;--red:#ff7a6e;--line:#2a3c31;--map:#0f1f17}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:18px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.logo{font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:.95rem}
+nav a:hover{color:var(--brand)}
+.hero{padding:48px 0 40px}
+.tag{display:inline-block;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:.85rem;color:var(--brand);font-weight:600}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;margin:16px 0 8px}
+h1 em{color:var(--brand);font-style:normal;display:block;font-size:.55em;margin-top:8px}
+.lead{font-size:1.15rem;color:var(--muted);max-width:640px}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:7px 13px;font-size:.9rem}
+.btn:hover{filter:brightness(1.08)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+section{padding:40px 0}
+h2{font-family:Georgia,serif;font-size:1.9rem;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:6px 0 4px;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.ico{font-size:1.6rem}
+.ws{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.ws-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media(max-width:760px){.ws-grid{grid-template-columns:1fr}}
+.mapbox{background:var(--map);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;aspect-ratio:4/3}
+svg{width:100%;height:100%;display:block}
+.hint{position:absolute;left:10px;bottom:8px;font-size:.78rem;color:var(--muted);background:var(--surface);padding:2px 8px;border-radius:6px;opacity:.9}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:.92rem}
+.drop.over{border-color:var(--brand);background:var(--map)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.layer{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:8px;font-size:.9rem}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px}
+.layer button{background:none;border:0;color:var(--red);cursor:pointer;font-size:1.1rem}
+textarea{width:100%;min-height:90px;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px monospace}
+.msg{font-size:.88rem;color:var(--muted);margin-top:8px;min-height:1.3em}
+.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0}
+.steps li{counter-increment:s;padding:10px 0 10px 48px;position:relative;color:var(--muted)}
+.steps li b{color:var(--ink)}
+.steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#17261f;font-weight:800;display:grid;place-items:center}
+.band{background:var(--brand);color:#fff;border-radius:18px;padding:32px;text-align:center}
+.band h2{color:#fff}
+.band .btn{background:#fff;color:#0b7a4b}
+.fgrid{display:grid;grid-template-columns:2fr 1fr;gap:10px}@media(max-width:600px){.fgrid{grid-template-columns:1fr}}
+.fld{width:100%;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}.fgrid .fld{margin-top:0}
+.hubs a{color:var(--brand);font-weight:600;text-decoration:none}.hubs a:hover{text-decoration:underline}
+h3.sub{font-family:Georgia,serif;margin:32px 0 0;font-size:1.3rem}
+.page{display:none}.page.active{display:block;animation:fade .25s}@keyframes fade{from{opacity:0}to{opacity:1}}
+nav a.on{color:var(--brand);font-weight:700}.logo{cursor:pointer}
+footer{padding:28px 0 40px;color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><span style="font-size:1.4rem">🗺️</span> Mapa para sa lahat</div>
+  <nav><a href="#about">About</a><a href="#workspace">Map workspace</a><a href="#contribute">Share data</a><a href="#library">Data library</a><a href="#how">How it works</a><a href="#join">Join</a></nav>
+</header>
+
+<div class="hero">
+  <span class="tag">Open data · Open source · Open to everyone</span>
+  <h1>Mapa para sa lahat<em>Open Maps for Open Communities</em></h1>
+  <p class="lead">Every barangay, school, creek and footpath deserves to be on the map. We’re building an open, community-owned dataset where anyone can upload, download and improve maps — free, for everyone.</p>
+  <div class="cta"><a class="btn" href="#workspace">Try the map workspace</a><a class="btn alt" href="#about">Why open maps?</a></div>
+</div>
+
+<section id="about">
+  <h2>Why open maps matter</h2>
+  <p class="lead" style="max-width:720px">When map data is locked away, communities can’t plan for floods, find health services, or prove what they know about their own land. Open maps put that power back in local hands.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">🔓</div><h3>Free to use</h3><p>Download any dataset and use it for planning, research, journalism or disaster response.</p></div>
+    <div class="card"><div class="ico">🤝</div><h3>Built together</h3><p>Residents, students, LGUs and NGOs contribute what they know on the ground.</p></div>
+    <div class="card"><div class="ico">📂</div><h3>Open formats</h3><p>GeoJSON and CSV with latitude/longitude — they work in QGIS, Google Earth Engine, OpenStreetMap tools and more.</p></div>
+    <div class="card"><div class="ico">🌏</div><h3>For every community</h3><p>From city centers to far-flung island barangays, no place is left off the map.</p></div>
+  </div>
+</section>
+
+<section id="workspace">
+  <h2>Map workspace: upload &amp; download</h2>
+  <p class="lead" style="max-width:720px">Upload a GeoJSON or CSV file (with <code>lat</code> and <code>lon</code> columns), click the map to add your own points, then download everything as one GeoJSON file. Your files stay in your browser.</p>
+  <div class="ws">
+    <div class="ws-grid">
+      <div>
+        <div class="mapbox"><svg id="map" viewBox="0 0 800 600" role="img" aria-label="Map preview"></svg><span class="hint">Click the map to add a point</span></div>
+      </div>
+      <div>
+        <div class="drop" id="drop"><b>⬆ Upload a file</b><br>Drop .geojson / .json / .csv here or<br>
+          <label class="btn sm" style="margin-top:8px">Choose file<input id="file" type="file" accept=".geojson,.json,.csv" hidden></label></div>
+        <div class="row">
+          <button class="btn sm alt" id="sample">Load sample data</button>
+          <button class="btn sm" id="dl">⬇ Download GeoJSON</button>
+          <button class="btn sm alt" id="copy">Copy</button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div id="layers"></div>
+      </div>
+    </div>
+    <textarea id="out" readonly aria-label="GeoJSON output" placeholder="Your combined GeoJSON appears here…"></textarea>
+  </div>
+</section>
+
+<section id="contribute">
+  <h2>Share your data</h2>
+  <p class="lead" style="max-width:720px">Contribute KML, CSV, shapefile (zip all parts together: .shp, .shx, .dbf, .prj), GeoTIFF, LAS/LAZ or GeoJSON. Upload the file, or paste a link to where it’s hosted, such as Google Drive, GitHub or Zenodo. Large rasters and point clouds are best shared as links.</p>
+  <div class="ws">
+    <div class="fgrid"><input class="fld" id="dTitle" maxlength="120" placeholder="Dataset title (e.g. Flood-prone areas, Barangay …)"><select class="fld" id="dFmt"><option>KML</option><option>CSV</option><option>Shapefile (zip)</option><option>GeoTIFF</option><option>LAS/LAZ</option><option>GeoJSON</option><option>Other</option></select></div>
+    <input class="fld" id="dDesc" maxlength="300" placeholder="Short description: area, year, source, license">
+    <input class="fld" id="dUrl" placeholder="Link to the data (https://…). Optional if you upload a file">
+    <div class="row" style="align-items:center"><label class="btn sm alt">Choose file<input id="dFile" type="file" accept=".kml,.kmz,.csv,.zip,.shp,.tif,.tiff,.las,.laz,.geojson,.json" hidden></label><span class="msg" id="dFileName" style="margin:0"></span><button class="btn sm" id="dSubmit">Share dataset</button><button class="btn sm alt" id="shareMap">Share my workspace map</button></div>
+    <div class="msg" id="dMsg">Anyone who can open this page in Claude can browse the library. Sharing needs contributor access.</div>
+  </div>
+</section>
+
+<section id="library">
+  <h2>Shared data library</h2>
+  <p class="lead" style="max-width:720px">Download maps and datasets shared by the community, and use them in your own mapping.</p>
+  <div class="row"><select class="fld" id="libFmt" style="width:auto;margin:0"><option value="">All formats</option><option>KML</option><option>CSV</option><option>Shapefile (zip)</option><option>GeoTIFF</option><option>LAS/LAZ</option><option>GeoJSON</option><option>Other</option></select><input class="fld" id="libQ" placeholder="Search datasets…" style="flex:1;min-width:180px;margin:0"></div>
+  <div class="grid" id="lib"></div>
+  <h3 class="sub">Open data hubs</h3>
+  <div class="grid hubs">
+    <div class="card"><a href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a><p>The free, editable map of the world.</p></div>
+    <div class="card"><a href="https://www.hotosm.org" target="_blank" rel="noopener noreferrer">Humanitarian OpenStreetMap Team ↗</a><p>Community mapping for disaster and development.</p></div>
+    <div class="card"><a href="https://data.humdata.org" target="_blank" rel="noopener noreferrer">Humanitarian Data Exchange ↗</a><p>Open humanitarian datasets by country.</p></div>
+    <div class="card"><a href="https://download.geofabrik.de" target="_blank" rel="noopener noreferrer">Geofabrik downloads ↗</a><p>OpenStreetMap extracts, including shapefiles, by region.</p></div>
+    <div class="card"><a href="https://opentopography.org" target="_blank" rel="noopener noreferrer">OpenTopography ↗</a><p>High-resolution topography: LiDAR (LAS) and DEMs.</p></div>
+    <div class="card"><a href="https://qgis.org" target="_blank" rel="noopener noreferrer">QGIS ↗</a><p>Free desktop GIS to open and edit the data you download.</p></div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Collect.</b> Gather places, boundaries or routes your community cares about.</li>
+    <li><b>Upload.</b> Add your GeoJSON or CSV to the workspace and check it on the map.</li>
+    <li><b>Share.</b> Download the combined file and publish it under an open license.</li>
+    <li><b>Reuse.</b> Anyone can download, improve and build on it — and the cycle continues.</li>
+  </ol>
+</section>
+
+<section id="join">
+  <div class="band">
+    <h2>Be part of the map</h2>
+    <p>Share a dataset, host a mapping day in your barangay, or teach a neighbor how to map.<br>Open maps grow stronger with every contributor.</p>
+    <a class="btn" href="#workspace">Start mapping</a>
+  </div>
+</section>
+
+<footer>Mapa para sa lahat: Open Maps for Open Communities · Data shared openly, made by communities.</footer>
+</div>
+
+<script>
+(function(){
+var layers=[],uid=0,COLORS=['#0b7a4b','#e8a317','#c8372d','#3b6fd4','#8a4fc9','#d1569a'];
+var svg=document.getElementById('map'),msg=document.getElementById('msg'),out=document.getElementById('out');
+var mine=null,bounds={minX:116,maxX:127,minY:4,maxY:21};
+function say(t){msg.textContent=t}
+function addLayer(name,fc){
+  var l={id:++uid,name:name,fc:fc,color:COLORS[(uid-1)%COLORS.length]};layers.push(l);fit();render();return l;
+}
+function coordsOf(g,acc){
+  if(!g)return acc;
+  if(g.type==='GeometryCollection'){g.geometries.forEach(function(x){coordsOf(x,acc)});return acc}
+  (function w(c){if(typeof c[0]==='number')acc.push(c);else c.forEach(w)})(g.coordinates||[]);return acc;
+}
+function fit(){
+  var pts=[];layers.forEach(function(l){l.fc.features.forEach(function(f){coordsOf(f.geometry,pts)})});
+  if(!pts.length){bounds={minX:116,maxX:127,minY:4,maxY:21};return}
+  var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
+  var minX=Math.min.apply(0,xs),maxX=Math.max.apply(0,xs),minY=Math.min.apply(0,ys),maxY=Math.max.apply(0,ys);
+  var px=Math.max((maxX-minX)*.12,.05),py=Math.max((maxY-minY)*.12,.05);
+  bounds={minX:minX-px,maxX:maxX+px,minY:minY-py,maxY:maxY+py};
+}
+function proj(c){
+  var w=bounds.maxX-bounds.minX,h=bounds.maxY-bounds.minY,s=Math.min(800/w,600/h);
+  var ox=(800-w*s)/2,oy=(600-h*s)/2;
+  return [ox+(c[0]-bounds.minX)*s,oy+(bounds.maxY-c[1])*s];
+}
+function path(coords,close){return coords.map(function(c,i){var p=proj(c);return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join('')+(close?'Z':'')}
+function draw(g,col,label){
+  if(!g)return '';var t=g.type,c=g.coordinates,s='';
+  if(t==='Point'){var p=proj(c);s='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+col+'" stroke="#fff" stroke-width="2"><title>'+label+'</title></circle>'}
+  else if(t==='MultiPoint')c.forEach(function(x){s+=draw({type:'Point',coordinates:x},col,label)});
+  else if(t==='LineString')s='<path d="'+path(c)+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round"><title>'+label+'</title></path>';
+  else if(t==='MultiLineString')c.forEach(function(x){s+=draw({type:'LineString',coordinates:x},col,label)});
+  else if(t==='Polygon')s='<path d="'+c.map(function(r){return path(r,1)}).join('')+'" fill="'+col+'" fill-opacity=".28" stroke="'+col+'" stroke-width="2" fill-rule="evenodd"><title>'+label+'</title></path>';
+  else if(t==='MultiPolygon')c.forEach(function(x){s+=draw({type:'Polygon',coordinates:x},col,label)});
+  else if(t==='GeometryCollection')g.geometries.forEach(function(x){s+=draw(x,col,label)});
+  return s;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+function render(){
+  var grid='';for(var i=1;i<8;i++)grid+='<line x1="'+i*100+'" y1="0" x2="'+i*100+'" y2="600" stroke="currentColor" opacity=".07"/>';
+  for(i=1;i<6;i++)grid+='<line x1="0" y1="'+i*100+'" x2="800" y2="'+i*100+'" stroke="currentColor" opacity=".07"/>';
+  var body='';
+  layers.forEach(function(l){l.fc.features.forEach(function(f){
+    var pr=f.properties||{},lab=esc(pr.name||pr.Name||l.name);body+=draw(f.geometry,l.color,lab);
+  })});
+  svg.innerHTML=grid+body;
+  var box=document.getElementById('layers');box.innerHTML='';
+  layers.forEach(function(l){
+    var d=document.createElement('div');d.className='layer';
+    d.innerHTML='<span><span class="sw" style="background:'+l.color+'"></span>'+esc(l.name)+' · '+l.fc.features.length+'</span>';
+    var b=document.createElement('button');b.textContent='✕';b.title='Remove layer';
+    b.onclick=function(){layers=layers.filter(function(x){return x.id!==l.id});if(mine&&mine.id===l.id)mine=null;fit();render()};
+    d.appendChild(b);box.appendChild(d);
+  });
+  out.value=layers.length?JSON.stringify(merged(),null,1):'';
+}
+function merged(){
+  var f=[];layers.forEach(function(l){l.fc.features.forEach(function(x){f.push(x)})});
+  return {type:'FeatureCollection',features:f};
+}
+function parseCSV(txt){
+  var rows=[],cur=[],v='',q=false;
+  for(var i=0;i<txt.length;i++){var ch=txt[i];
+    if(q){if(ch==='"'&&txt[i+1]==='"'){v+='"';i++}else if(ch==='"')q=false;else v+=ch}
+    else if(ch==='"')q=true;else if(ch===','){cur.push(v);v=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;cur.push(v);v='';if(cur.some(Boolean))rows.push(cur);cur=[]}
+    else v+=ch}
+  cur.push(v);if(cur.some(Boolean))rows.push(cur);
+  var h=rows.shift().map(function(x){return x.trim().toLowerCase()});
+  var la=h.findIndex(function(x){return ['lat','latitude','y'].indexOf(x)>-1}),lo=h.findIndex(function(x){return ['lon','lng','long','longitude','x'].indexOf(x)>-1});
+  if(la<0||lo<0)throw new Error('CSV needs lat and lon columns.');
+  var feats=[];rows.forEach(function(r){
+    var a=parseFloat(r[la]),o=parseFloat(r[lo]);if(isNaN(a)||isNaN(o))return;
+    var pr={};h.forEach(function(k,j){if(j!==la&&j!==lo)pr[k]=r[j]});
+    feats.push({type:'Feature',properties:pr,geometry:{type:'Point',coordinates:[o,a]}});
+  });
+  return {type:'FeatureCollection',features:feats};
+}
+function normalize(o){
+  if(o.type==='FeatureCollection')return o;
+  if(o.type==='Feature')return {type:'FeatureCollection',features:[o]};
+  if(o.type&&o.coordinates)return {type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:o}]};
+  throw new Error('Not valid GeoJSON.');
+}
+function handle(file){
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var fc=/\.csv$/i.test(file.name)?parseCSV(r.result):normalize(JSON.parse(r.result));
+      if(!fc.features.length)throw new Error('No features found.');
+      addLayer(file.name,fc);say('Loaded '+fc.features.length+' feature(s) from '+file.name+'.');
+    }catch(e){say('Could not read file: '+e.message)}
+  };
+  r.readAsText(file);
+}
+var fi=document.getElementById('file'),drop=document.getElementById('drop');
+fi.onchange=function(){if(fi.files[0])handle(fi.files[0]);fi.value=''};
+['dragover','dragenter'].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(ev){var f=ev.dataTransfer.files[0];if(f)handle(f)});
+document.getElementById('sample').onclick=function(){
+  var P=function(n,x,y,t){return {type:'Feature',properties:{name:n,type:t},geometry:{type:'Point',coordinates:[x,y]}}};
+  addLayer('sample-cities.geojson',{type:'FeatureCollection',features:[
+    P('Manila',120.9842,14.5995,'city'),P('Cebu City',123.8854,10.3157,'city'),P('Davao City',125.4553,7.1907,'city'),
+    P('Cagayan de Oro',124.6472,8.4542,'city'),P('Baguio',120.5960,16.4023,'city'),
+    {type:'Feature',properties:{name:'Sample route'},geometry:{type:'LineString',coordinates:[[120.9842,14.5995],[123.8854,10.3157],[124.6472,8.4542],[125.4553,7.1907]]}}]});
+  say('Sample data loaded.');
+};
+svg.addEventListener('click',function(ev){
+  var r=svg.getBoundingClientRect(),k=Math.min(r.width/800,r.height/600);
+  var ox=(r.width-800*k)/2,oy=(r.height-600*k)/2;
+  var x=(ev.clientX-r.left-ox)/k,y=(ev.clientY-r.top-oy)/k;
+  var w=bounds.maxX-bounds.minX,h=bounds.maxY-bounds.minY,s=Math.min(800/w,600/h);
+  var lon=bounds.minX+(x-(800-w*s)/2)/s,lat=bounds.maxY-(y-(600-h*s)/2)/s;
+  var ft={type:'Feature',properties:{name:'My point '+((mine?mine.fc.features.length:0)+1)},geometry:{type:'Point',coordinates:[+lon.toFixed(5),+lat.toFixed(5)]}};
+  if(!mine||layers.indexOf(mine)<0){mine=addLayer('my-points',{type:'FeatureCollection',features:[ft]})}
+  else{mine.fc.features.push(ft);render()}
+  say('Added point at '+lat.toFixed(4)+', '+lon.toFixed(4)+'.');
+});
+document.getElementById('dl').onclick=function(){
+  if(!layers.length){say('Nothing to download yet — upload or add something first.');return}
+  var txt=JSON.stringify(merged(),null,2);
+  saveFile('mapa-para-sa-lahat.json',txt);
+};
+document.getElementById('copy').onclick=function(){
+  if(!out.value){say('Nothing to copy yet.');return}
+  out.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  say(ok?'GeoJSON copied. Paste it into a text file and save as .geojson.':'Select the text below and copy it.');
+};
+function g(i){return document.getElementById(i)}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function dmsg(t){g('dMsg').textContent=t}
+async function saveFile(name,txt){
+  try{var d=window.claude&&await claude.use('downloads');
+    if(d){await d.save({filename:name,data:new Blob([txt],{type:'application/json'})});say('Saved '+name+'.');return}}
+  catch(e){if(e&&e.code==='declined'){say('Download cancelled.');return}}
+  say('Download isn’t available here. Use Copy and save the text as a .json file.');
+}
+var libDb=null,libItems=[],canAdmin=false;
+function lockForm(m){['dTitle','dFmt','dDesc','dUrl','dFile','dSubmit','shareMap'].forEach(function(i){g(i).disabled=true});if(m)dmsg(m)}
+async function initLib(){
+  try{libDb=window.claude?await claude.use('db'):null}catch(e){}
+  if(!libDb){lockForm('Open this page in Claude, signed in, to browse and share community datasets.');drawLib();return}
+  try{var u=await claude.use('user');canAdmin=u?await u.canEdit():false}catch(e){}
+  libDb.collection('datasets').orderBy('ts','desc').limit(100).onSnapshot(function(s){
+    libItems=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});drawLib();
+  },function(){dmsg('Could not load the library.')});
+}
+function drawLib(){
+  var box=g('lib');box.textContent='';
+  var f=g('libFmt').value,q=g('libQ').value.toLowerCase();
+  var list=libItems.filter(function(x){return (!f||x.format===f)&&(!q||((x.title||'')+' '+(x.desc||'')).toLowerCase().indexOf(q)>-1)});
+  if(!list.length){box.appendChild(mk('p','msg',libItems.length?'No datasets match your search.':'No shared datasets yet. Be the first to share one.'));return}
+  list.forEach(function(x){
+    var c=mk('div','card');c.appendChild(mk('span','tag',x.format||'Data'));
+    c.appendChild(mk('h3',null,x.title||'Untitled'));if(x.desc)c.appendChild(mk('p',null,x.desc));
+    var r=mk('div','row');
+    var ok=typeof x.url==='string'&&(/^https:\/\//i.test(x.url)||x.url.indexOf('/_blob/')===0);
+    if(ok){
+      if(x.kind==='upload'){var b=mk('button','btn sm','⬇ Download');b.onclick=function(){getFile(x)};r.appendChild(b)}
+      else{var a=mk('a','btn sm','🔗 Open link');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';r.appendChild(a)}
+    }
+    if(canAdmin){var d=mk('button','btn sm alt','Remove');d.onclick=function(){libDb.collection('datasets').doc(x.id).delete().catch(function(){dmsg('Could not remove it.')})};r.appendChild(d)}
+    c.appendChild(r);box.appendChild(c);
+  });
+}
+async function getFile(x){
+  try{var d=await claude.use('downloads');var res=await fetch(x.url);var b=await res.blob();
+    if(d){await d.save({filename:x.fname||((x.title||'dataset')+'.txt'),data:b});return}}
+  catch(e){if(e&&e.code==='declined')return}
+  window.open(x.url,'_blank','noopener');
+}
+function addRow(o){return libDb.collection('datasets').doc('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(o)}
+var EXT={kml:'KML',kmz:'KML',csv:'CSV',zip:'Shapefile (zip)',shp:'Shapefile (zip)',tif:'GeoTIFF',tiff:'GeoTIFF',las:'LAS/LAZ',laz:'LAS/LAZ',geojson:'GeoJSON',json:'GeoJSON'};
+g('dFile').onchange=function(){var f=this.files[0];g('dFileName').textContent=f?f.name:'';if(f){var e=f.name.split('.').pop().toLowerCase();if(EXT[e])g('dFmt').value=EXT[e]}};
+g('dSubmit').onclick=async function(){
+  var t=g('dTitle').value.trim(),u=g('dUrl').value.trim(),file=g('dFile').files[0],kind='link',fname='';
+  if(!libDb){return}
+  if(!t){dmsg('Add a title first.');return}
+  if(!file&&!/^https:\/\//i.test(u)){dmsg('Add a file, or a link starting with https://');return}
+  if(file&&file.size>20*1024*1024){dmsg('Files over 20 MB can’t be stored here. Host it (Drive, GitHub, Zenodo) and paste the link.');return}
+  g('dSubmit').disabled=true;dmsg('Sharing…');
+  try{
+    if(file){var as=await claude.use('assets');if(!as)throw new Error('uploads need editor or contributor access');var r=await as.upload(file);u=r.url;kind='upload';fname=file.name}
+    await addRow({title:t,format:g('dFmt').value,desc:g('dDesc').value.trim(),url:u,kind:kind,fname:fname,ts:Date.now()});
+    ['dTitle','dDesc','dUrl'].forEach(function(i){g(i).value=''});g('dFile').value='';g('dFileName').textContent='';dmsg('Shared. Thank you for putting your community on the map!');
+  }catch(e){dmsg(file?'This file couldn’t be stored here ('+((e&&e.message)||'error')+'). Host it on Drive, GitHub or Zenodo and paste the link instead.':'Couldn’t share: '+((e&&e.message)||'error'))}
+  g('dSubmit').disabled=false;
+};
+g('shareMap').onclick=async function(){
+  if(!libDb)return;
+  if(!layers.length){dmsg('Add or upload something to the map workspace first.');return}
+  g('shareMap').disabled=true;dmsg('Sharing your map…');
+  try{var as=await claude.use('assets');if(!as)throw new Error('uploads need editor or contributor access');
+    var r=await as.upload(new Blob([JSON.stringify(merged())],{type:'application/json'}));
+    await addRow({title:g('dTitle').value.trim()||'Community map','format':'GeoJSON',desc:g('dDesc').value.trim(),url:r.url,kind:'upload',fname:'community-map.json',ts:Date.now()});
+    dmsg('Your map was added to the library.');
+  }catch(e){dmsg('Couldn’t share the map: '+((e&&e.message)||'error'))}
+  g('shareMap').disabled=false;
+};
+g('libFmt').onchange=drawLib;g('libQ').oninput=drawLib;
+var PAGES=['home','about','workspace','contribute','library','how','join'];
+document.querySelector('.hero').id='home';
+PAGES.forEach(function(p){g(p).classList.add('page')});
+function route(){
+  var h=(location.hash||'').slice(1);if(PAGES.indexOf(h)<0)h='home';
+  PAGES.forEach(function(p){g(p).classList.toggle('active',p===h)});
+  document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+h)});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+document.querySelector('.logo').onclick=function(){location.hash='home'};
+route();
+render();
+initLib();
+})();
+</script>
+</body>
+</html>
